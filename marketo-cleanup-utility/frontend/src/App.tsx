@@ -6,7 +6,9 @@ import UsageView from './views/UsageView'
 import FieldHealthView from './views/FieldHealthView'
 import DataDictionaryView from './views/DataDictionaryView'
 import CleanupView from './views/CleanupView'
+import CustomObjectsView from './views/CustomObjectsView'
 import Toast from './components/Toast'
+
 import LoadingOverlay from './components/LoadingOverlay'
 import { AppState, Toast as ToastType } from './types'
 import './styles/sidebar.css'
@@ -71,6 +73,8 @@ function App() {
         return <FieldHealthView state={state} setState={setState} showToast={showToast} setLoading={setLoading} setLoadingText={setLoadingText} />
       case 'data-dictionary':
         return <DataDictionaryView showToast={showToast} setLoading={setLoading} setLoadingText={setLoadingText} />
+      case 'custom-objects':
+        return <CustomObjectsView state={state} setState={setState} showToast={showToast} setLoading={setLoading} setLoadingText={setLoadingText} />
       case 'cleanup':
         return <CleanupView />
       default:

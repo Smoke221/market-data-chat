@@ -58,6 +58,7 @@ export class MarketoClient {
 
     private async request<T>(method: 'GET' | 'POST' | 'DELETE', url: string, data?: any, params?: any): Promise<T> {
         const token = await this.getAccessToken();
+        console.log(token)
         console.log(`[MarketoClient] Request: ${method} ${this.baseUrl}${url} with token ${token ? token.substring(0, 10) + '...' : 'null'}`);
 
         try {
@@ -308,14 +309,36 @@ export class MarketoClient {
 
         try {
             // Use 'id' filter with a range of IDs
-            const idRange = Array.from({ length: Math.min(limit, 300) }, (_, i) => i + 1).join(',');
+            // const idRange = Array.from({ length: Math.min(limit, 300) }, (_, i) => i + 1).join(',');
+            const filterValues = [
+                3248634,
+                8275288,
+                15866814,
+                15866815,
+                15866816,
+                15866817,
+                15866818,
+                15866819,
+                15866820,
+                15866821,
+                15862419,
+                15862420,
+                15862421,
+                15862422,
+                15862423,
+                15862424,
+                15862425,
+                15862426,
+                15862427,
+                15862428,
+            ].join(',');
 
             const response: any = await this.request('GET', '/rest/v1/leads.json', undefined, {
                 filterType: 'id',
-                filterValues: idRange,
+                filterValues: filterValues,
             });
 
-            console.log('Sample leads:', response);
+            // console.log('Sample leads:', response);
 
             // If we got some leads, return them
             if (response.result && response.result.length > 0) {
@@ -339,5 +362,26 @@ export class MarketoClient {
             // This is a fallback and may not work if no lists exist
             return [];
         }
+    }
+
+    /**
+     * Get details (describe) of a specific custom object
+     * This includes fields, searchable fields, and dedupe fields
+     */
+    async getCustomObjectDescribe(objectName: string): Promise<any> { // objectName is the API name
+        const response: any = await this.request('GET', `/rest/v1/customobjects/${objectName}/describe.json`);
+        return response.result?.[0] || null;
+    }
+
+    /**
+     * Query a custom object for records
+     */
+    async queryCustomObject(objectName: string, filterType: string, filterValues: string[]): Promise<any[]> {
+        // filterValues should be comma separated
+        const response: any = await this.request('GET', `/rest/v1/customobjects/${objectName}.json`, undefined, {
+            filterType,
+            filterValues: filterValues.join(',')
+        });
+        return response.result || [];
     }
 }

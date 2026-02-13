@@ -183,8 +183,8 @@ app.get('/api/stats', async (req, res) => {
             const cachedData = cache.get<any>(cacheKey);
             const metadata = cache.getMetadata(cacheKey);
             console.log('Returning cached dashboard stats');
-            return res.json({ 
-                ...cachedData, 
+            return res.json({
+                ...cachedData,
                 cached: true,
                 lastUpdated: metadata?.lastUpdated || null
             });
@@ -346,8 +346,8 @@ app.get('/api/usage', async (req, res) => {
             const cachedData = cache.get<any>(cacheKey);
             const metadata = cache.getMetadata(cacheKey);
             console.log('Returning cached API usage data');
-            return res.json({ 
-                ...cachedData, 
+            return res.json({
+                ...cachedData,
                 cached: true,
                 lastUpdated: metadata?.lastUpdated || null
             });
@@ -402,8 +402,8 @@ app.get('/api/data-dictionary/lead-fields', async (req, res) => {
             const cachedData = cache.get<any>(cacheKey);
             const metadata = cache.getMetadata(cacheKey);
             console.log('Returning cached lead fields data');
-            return res.json({ 
-                ...cachedData, 
+            return res.json({
+                ...cachedData,
                 cached: true,
                 lastUpdated: metadata?.lastUpdated || null
             });
@@ -445,8 +445,8 @@ app.get('/api/data-dictionary/activity-types', async (req, res) => {
             const cachedData = cache.get<any>(cacheKey);
             const metadata = cache.getMetadata(cacheKey);
             console.log('Returning cached activity types data');
-            return res.json({ 
-                ...cachedData, 
+            return res.json({
+                ...cachedData,
                 cached: true,
                 lastUpdated: metadata?.lastUpdated || null
             });
@@ -489,8 +489,8 @@ app.get('/api/data-dictionary/custom-objects', async (req, res) => {
             const cachedData = cache.get<any>(cacheKey);
             const metadata = cache.getMetadata(cacheKey);
             console.log('Returning cached custom objects data');
-            return res.json({ 
-                ...cachedData, 
+            return res.json({
+                ...cachedData,
                 cached: true,
                 lastUpdated: metadata?.lastUpdated || null
             });
@@ -535,8 +535,8 @@ app.get('/api/field-health', async (req, res) => {
             const cachedData = cache.get<any>(cacheKey);
             const metadata = cache.getMetadata(cacheKey);
             console.log('Returning cached field health data');
-            return res.json({ 
-                ...cachedData, 
+            return res.json({
+                ...cachedData,
                 cached: true,
                 lastUpdated: metadata?.lastUpdated || null
             });
@@ -619,6 +619,60 @@ app.get('/api/field-health', async (req, res) => {
     }
 });
 
+// Endpoint to get describe info for a specific custom object
+app.get('/api/custom-objects/:name/describe', async (req, res) => {
+    if (!memoryToken) {
+        return res.status(401).json({ error: 'Not authenticated. Please login first.' });
+    }
+
+    const { name } = req.params;
+    const forceRefresh = req.query.refresh === 'true';
+    const cacheKey = `co-describe-${name}`;
+
+    try {
+        if (!forceRefresh && cache.has(cacheKey)) {
+            const cachedData = cache.get<any>(cacheKey);
+            console.log(`Returning cached describe for ${name}`);
+            return res.json({ ...cachedData, cached: true });
+        }
+
+        console.log(`Fetching describe for CO ${name}`);
+        client.setAccessToken(memoryToken);
+        const result = await client.getCustomObjectDescribe(name);
+
+        const responseData = { result, cached: false };
+        cache.set(cacheKey, responseData, 60 * 24); // Cache for 24 hours
+        res.json(responseData);
+    } catch (error: any) {
+        console.error(`Error describing custom object ${name}:`, error);
+        res.status(500).json({ error: error.message || 'Failed to describe custom object' });
+    }
+});
+
+// Endpoint to query custom object records
+app.post('/api/custom-objects/:name/query', async (req, res) => {
+    if (!memoryToken) {
+        return res.status(401).json({ error: 'Not authenticated. Please login first.' });
+    }
+
+    const { name } = req.params;
+    const { filterType, filterValues } = req.body;
+
+    if (!filterType || !filterValues || !Array.isArray(filterValues) || filterValues.length === 0) {
+        return res.status(400).json({ error: 'Missing filterType or filterValues (array)' });
+    }
+
+    try {
+        console.log(`Querying CO ${name} where ${filterType} in [${filterValues.join(', ')}]`);
+        client.setAccessToken(memoryToken);
+        const records = await client.queryCustomObject(name, filterType, filterValues);
+        res.json({ result: records, count: records.length });
+    } catch (error: any) {
+        console.error(`Error querying custom object ${name}:`, error);
+        res.status(500).json({ error: error.message || 'Failed to query custom object' });
+    }
+});
+
 // Endpoint to clear cache
 app.post('/api/cache/clear', (req, res) => {
     try {
@@ -645,8 +699,8 @@ app.get('/api/cache/status', (req, res) => {
                 expiresIn: metadata ? Math.round((metadata.ttl - metadata.age) / 1000) : 0 // seconds
             };
         });
-        
-        res.json({ 
+
+        res.json({
             totalEntries: stats.totalEntries,
             cacheFile: stats.cacheFile,
             entries: detailedStatus
