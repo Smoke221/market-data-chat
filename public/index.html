@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Data Chat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Market Data Analysis</h1>
+      <p class="subtitle">Ask questions about your Marketo lead activity data</p>
+      <div id="status" class="status" aria-live="polite"></div>
+    </header>
+
+    <main class="chat-container">
+      <div id="messages" class="messages" role="log">
+        <div class="message message--bot" data-role="bot">
+          <div class="message__avatar" aria-hidden="true">AI</div>
+          <div class="message__bubble">
+            <p>Hi. I’ve loaded your lead activity data. You can ask things like:</p>
+            <div class="faq-list">
+              <button class="faq-btn" onclick="document.getElementById('question-input').value = this.innerText; document.getElementById('chat-form').requestSubmit();">Which campaign/program(s) influenced this lead most recently?</button>
+              <button class="faq-btn" onclick="document.getElementById('question-input').value = this.innerText; document.getElementById('chat-form').requestSubmit();">Was a specific smart campaign triggered for this lead? If yes when and why?</button>
+              <button class="faq-btn" onclick="document.getElementById('question-input').value = this.innerText; document.getElementById('chat-form').requestSubmit();">Which web pages did the lead view most before converting?</button>
+            </div>
+            <p>What would you like to know?</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="chat-form" class="input-area" aria-label="Ask a question">
+        <label for="question-input" class="sr-only">Your question</label>
+        <textarea
+          id="question-input"
+          class="input-area__field"
+          placeholder="e.g. How many leads visited a webpage in July?"
+          rows="1"
+          maxlength="2000"
+          required
+        ></textarea>
+        <button type="submit" id="submit-btn" class="input-area__submit" aria-label="Send">
+          Send
+        </button>
+      </form>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
